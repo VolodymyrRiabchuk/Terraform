@@ -63,14 +63,10 @@ jobs:
           echo "$KV"
           set -euo pipefail
           RG_NAME=$(az keyvault secret show --vault-name "$KV" --name "rg-name" --query value -o tsv)
+          RG_LOC=$(az keyvault secret show --vault-name "$KV" --name "rg-location" --query value -o tsv)
           {
-            echo "RESOURCE_GROUP_NAME=$RG_NAME"
-            echo "LOCATION=northeurope"
-            echo "STORAGE_ACCOUNT_NAME=savridev"
-            echo "STORAGE_ACCOUNT_TIER=Standard"
-            echo "STORAGE_ACCOUNT_REPLICATION_TYPE=LRS"
-            echo "CONTAINER_NAME=appdata-dev"
-            echo "ENVIRONMENT=dev"
+            echo "TF_VAR_rg_name=$RG_NAME"
+            echo "TF_VAR_rg_location=$RG_LOC"
           } >> "$GITHUB_ENV"
            
       - name: Terraform Init
