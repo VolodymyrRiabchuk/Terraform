@@ -70,13 +70,13 @@ jobs:
           } >> "$GITHUB_ENV"
            
       - name: Terraform Init
-        working-directory: ${{ env.WORKDIR }}/terraform
+        working-directory: ${{ env.WORKDIR }}/rg
         run: terraform init -input=false
 
       - name: Terraform Plan
-        working-directory: ${{ env.WORKDIR }}/terraform
+        working-directory: ${{ env.WORKDIR }}/rg
         run: terraform plan -input=false
       
       - name: Terraform Apply
-        working-directory: ${{ env.WORKDIR }}/terraform
+        working-directory: ${{ env.WORKDIR }}/rg
         run: terraform apply -auto-approve -input=false
