@@ -31,15 +31,6 @@ jobs:
           terraform_version: ${{ env.TERRAFORM_VERSION }}
           terraform_wrapper: false
       
-      #- name: Cache Terraform Providers
-      #  uses: actions/cache@v4
-      #  with:
-      #    path: ${{ env.WORKDIR }}/terraform/.terraform
-      #    key: ${{ runner.os }}-terraform-dev-${{ hashFiles('**/.terraform.lock.hcl') }}
-      #    restore-keys: |
-      #      ${{ runner.os }}-terraform-dev-
-      #      ${{ runner.os }}-terraform-
-      
       - name: Azure Login (OIDC)
         uses: azure/login@v2
         with:
