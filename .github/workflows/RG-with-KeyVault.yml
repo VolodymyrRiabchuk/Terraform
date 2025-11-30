@@ -58,7 +58,7 @@ jobs:
         
       - name: Load variable from KV
         env:
-          KV: ${{ secrets.KEYVAULT.NAME }}
+          KV: ${{ secrets.KEYVAULT_NAME }}
         run: |
           set -euo pipefail
           RG_NAME=${az keyvault secret show --vault-name "$KV" --name rg-name --query value -o tsv}
