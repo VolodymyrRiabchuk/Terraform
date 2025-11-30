@@ -65,7 +65,7 @@ jobs:
           RG_NAME=${az keyvault secret show --vault-name "$KV" --name "rg-name" --query value -o tsv}
           {
             echo "TF_VAR_rg_name=$RG_NAME"
-            echo "LOCATION=northeurope"
+            echo "TF_VAR_location=northeurope"
           } >> "$GITHUB_ENV"
            
       - name: Terraform Init
