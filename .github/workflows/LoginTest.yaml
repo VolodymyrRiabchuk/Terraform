@@ -1,4 +1,4 @@
-name: Terraform CI - Fast Track-DEMO
+name: Login Test
 
 on: 
     workflow_dispatch:
