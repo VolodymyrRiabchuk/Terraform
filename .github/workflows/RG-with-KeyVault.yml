@@ -8,7 +8,7 @@ permissions:
   contents: read
 
 env:
-  WORKDIR: "." 
+  WORKDIR: "./rg" 
   TF_INPUT: "false"
   TF_IN_AUTOMATION: "true"
   TERRAFORM_VERSION: "1.13.3"
@@ -70,13 +70,13 @@ jobs:
           } >> "$GITHUB_ENV"
            
       - name: Terraform Init
-        working-directory: ${{ env.WORKDIR }}/rg
+        working-directory: ${{ env.WORKDIR }}
         run: terraform init -input=false
 
       - name: Terraform Plan
-        working-directory: ${{ env.WORKDIR }}/rg
+        working-directory: ${{ env.WORKDIR }}
         run: terraform plan -input=false
       
       - name: Terraform Apply
-        working-directory: ${{ env.WORKDIR }}/rg
+        working-directory: ${{ env.WORKDIR }}
         run: terraform apply -auto-approve -input=false
