@@ -1,0 +1,80 @@
+name: Create RG from KeyVault
+
+on: 
+    workflow_dispatch:
+
+permissions:
+  id-token: write          
+  contents: read
+
+env:
+  WORKDIR: "." 
+  TF_INPUT: "false"
+  TF_IN_AUTOMATION: "true"
+  TERRAFORM_VERSION: "1.13.3"
+  ENVIRONMENT: "dev"
+
+jobs:
+  apply:
+    name: Create Dev-RG from KV
+    runs-on: ubuntu-latest
+    environment: 
+      name: dev
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Terraform
+        uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: ${{ env.TERRAFORM_VERSION }}
+          terraform_wrapper: false
+      
+      - name: Cache Terraform Providers
+        uses: actions/cache@v4
+        with:
+          path: ${{ env.WORKDIR }}/terraform/.terraform
+          key: ${{ runner.os }}-terraform-dev-${{ hashFiles('**/.terraform.lock.hcl') }}
+          restore-keys: |
+            ${{ runner.os }}-terraform-dev-
+            ${{ runner.os }}-terraform-
+      
+      - name: Azure Login (OIDC)
+        uses: azure/login@v2
+        with:
+          client-id: ${{ secrets.AZURE_CLIENT_ID }}
+          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+      
+      - name: Configure Terraform Azure Backend
+        run: |
+          {
+            echo "ARM_USE_OIDC=true"
+            echo "ARM_CLIENT_ID=${{ secrets.AZURE_CLIENT_ID }}"
+            echo "ARM_TENANT_ID=${{ secrets.AZURE_TENANT_ID }}"
+            echo "ARM_SUBSCRIPTION_ID=${{ secrets.AZURE_SUBSCRIPTION_ID }}"
+          } >> "$GITHUB_ENV"  
+        
+      - name: Load variable from KV
+        env:
+          KV: ${{ secrets.KEYVAULT.NAME }}
+        run: |
+          set -euo pipefail
+          RG_NAME=${az keyvault secret show --vault-name "$KV" --name rg-name --query value -o tsv}
+          {
+            echo "TF_VAR_rg_name=$RG_NAME"
+            echo "LOCATION=northeurope"
+          } >> "$GITHUB_ENV"
+           
+      - name: Terraform Init
+        working-directory: ${{ env.WORKDIR }}/terraform
+        run: terraform init -input=false
+
+      - name: Terraform Plan
+        working-directory: ${{ env.WORKDIR }}/terraform
+        run: terraform plan -input=false
+      
+      - name: Terraform Apply
+        working-directory: ${{ env.WORKDIR }}/terraform
+        run: terraform apply -auto-approve -input=false
