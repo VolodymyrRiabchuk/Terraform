@@ -60,6 +60,7 @@ jobs:
         env:
           KV: ${{ secrets.KEYVAULT_NAME }}
         run: |
+          echo "$KV"
           set -euo pipefail
           RG_NAME=${az keyvault secret show --vault-name "$KV" --name "rg-name" --query value -o tsv}
           {
