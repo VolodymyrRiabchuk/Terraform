@@ -1,12 +1,24 @@
 name: Create RG
+
 on: 
     workflow_dispatch:
+
 permissions:
   id-token: write          
   contents: read
+
+env:
+  WORKDIR: "."
+  TF_INPUT: "false"
+  TF_IN_AUTOMATION: "true"
+  TERRAFORM_VERSION: "1.13.3"
+  ENVIRONMENT: "dev"
+
 jobs:
   apply:
     runs-on: ubuntu-latest
+    environment: 
+      name: dev
     
     steps:
     - name: Checkout
@@ -22,11 +34,11 @@ jobs:
         tenant-id: ${{ secrets.AZURE_TENANT_ID }}
         subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
     - name: Terraform Init
-      working-directory: ./rg
+      working-directory: ${{ env.WORKDIR }}/rg
       run: terraform init  
     - name: Terraform Plan
-      working-directory: ./rg
+      working-directory: ${{ env.WORKDIR }}/rg
       run: terraform plan  
     - name: Terraform Apply
-      working-directory: ./rg
+      working-directory: ${{ env.WORKDIR }}/rg
       run: terraform apply -auto-approve 
