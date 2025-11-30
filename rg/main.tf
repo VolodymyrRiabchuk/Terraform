@@ -13,6 +13,6 @@ provider "azurerm" {
 }
 
 resource "azurerm_resource_group" "rg" {
-  name                     = "var.rg_name" #"rg-vri-mod7"
-  location                 = "var.rg_location" #"northeurope"
+  name                     = var.rg_name #"rg-vri-mod7"
+  location                 = var.rg_location #"northeurope"
 }
