@@ -23,22 +23,36 @@ jobs:
     steps:
     - name: Checkout
       uses: actions/checkout@v4
+
     - name: Setup Terraform
       uses: hashicorp/setup-terraform@v3
       with:
-        terraform_version: 1.9.x
+        terraform_version: ${{ env.TERRAFORM_VERSION }}
+        terraform_wrapper: false
+    - name: Cache Terraform Providers
+      uses: actions/cache@v4
+      with:
+        path: ${{ env.WORKDIR }}/terraform/.terraform
+        key: ${{ runner.os }}-terraform-dev-${{ hashFiles('**/.terraform.lock.hcl') }}
+        restore-keys: |
+          ${{ runner.os }}-terraform-dev-
+          ${{ runner.os }}-terraform-
+            
     - name: Azure Login (OIDC)
       uses: azure/login@v2
       with:
         client-id: ${{ secrets.AZURE_CLIENT_ID }}
         tenant-id: ${{ secrets.AZURE_TENANT_ID }}
         subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+
     - name: Terraform Init
       working-directory: ${{ env.WORKDIR }}/rg
-      run: terraform init  
+      run: terraform init
+
     - name: Terraform Plan
       working-directory: ${{ env.WORKDIR }}/rg
-      run: terraform plan  
+      run: terraform plan
+
     - name: Terraform Apply
       working-directory: ${{ env.WORKDIR }}/rg
       run: terraform apply -auto-approve 
