@@ -13,6 +13,7 @@ env:
   TF_IN_AUTOMATION: "true"
   TERRAFORM_VERSION: "1.13.3"
   ENVIRONMENT: "dev"
+  BACKEND_HCL: "./shared/backend.hcl"
 
 jobs:
   apply:
@@ -62,7 +63,10 @@ jobs:
            
       - name: Terraform Init
         working-directory: ${{ env.WORKDIR }}
-        run: terraform init -input=false
+        run: |
+          terraform init -input=false \
+            -backend-config="${{ github.workspace }}/${{ env.BACKEND_HCL}}" \
+            -backend-config="key=./environments/dev/dev.tfstate"
 
       - name: Terraform Plan
         working-directory: ${{ env.WORKDIR }}
