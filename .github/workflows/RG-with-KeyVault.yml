@@ -62,7 +62,7 @@ jobs:
         run: |
           echo "$KV"
           set -euo pipefail
-          RG_NAME=${az keyvault secret show --vault-name "$KV" --name "rg-name" --query value -o tsv}
+          RG_NAME=$(az keyvault secret show --vault-name "$KV" --name "rg-name" --query value -o tsv)
           {
             echo "TF_VAR_rg_name=$RG_NAME"
             echo "TF_VAR_location=northeurope"
