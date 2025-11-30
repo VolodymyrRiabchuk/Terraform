@@ -1,0 +1,38 @@
+name: Login Test
+
+on: 
+    workflow_dispatch:
+
+permissions:
+  id-token: write          
+  contents: read
+
+env:
+  WORKDIR: "." 
+  TF_INPUT: "false"
+  TF_IN_AUTOMATION: "true"
+  TERRAFORM_VERSION: "1.13.3"
+  ENVIRONMENT: "dev"
+
+jobs:
+  verify-azure-login:
+    name: Verify Azure Login
+    runs-on: ubuntu-latest
+    environment: 
+      name: dev
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Azure Login (OIDC)
+        uses: azure/login@v2
+        with:
+          client-id: ${{ secrets.AZURE_CLIENT_ID }}
+          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+
+      - name: Verify CLI Login
+        run: |
+          az account show
+          echo "Logged in successfully!"
